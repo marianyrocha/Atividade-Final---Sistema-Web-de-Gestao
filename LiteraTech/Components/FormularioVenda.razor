@@ -1,0 +1,54 @@
+@using LiteraTech.Components.Models
+
+<div class="col-lg-8">
+    <div class="card shadow-sm">
+    <div class="card-body p-4">
+    <EditForm Model="item" OnValidSubmit="Adicionar">
+        <DataAnnotationsValidator/>
+
+
+        <div class="row align-items-end">
+            <div class="col-md-7 mb-3">
+                <label class="form-label">Livro</label>
+                <InputSelect class="form-select" @bind-Value="item.LivroId">
+                    <option value="0">Selecione...</option>
+                    @foreach (var l in Livros)
+                    {
+                        <option value="@l.Id">@l.Titulo (estoque: @l.Quantidade)</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="() => item.LivroId" />
+            </div>
+        
+        
+        <div class="col-md-3 mb-3">
+            <label class="form-label">Quantidade</label>
+            <InputNumber class="form-control" @bind-Value="item.Quantidade" />
+            <ValidationMessage For="() => item.Quantidade" />
+        </div>
+        </div>
+       
+        <div class="mb-3">
+            <button class="btn btn-primary" type="submit">Adicionar venda</button>
+        </div>
+
+    </EditForm>
+    </div>
+    </div>
+</div>
+
+@code {
+    private LivrosVenda item = new();
+
+    [Parameter] 
+    public List<Livro> Livros { get; set; } = new();
+
+    [Parameter]
+    public EventCallback<LivrosVenda> AdicionarItem { get; set; }
+    
+    private async Task Adicionar()
+    {
+    await AdicionarItem.InvokeAsync(item);
+    item = new LivrosVenda();
+    }
+}

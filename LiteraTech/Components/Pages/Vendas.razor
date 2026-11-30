@@ -1,0 +1,83 @@
+@page "/vendas"
+@rendermode InteractiveServer
+@inject IDbContextFactory<LivrariaContext> DbFactory
+@inject NavigationManager Nav
+
+<Moldura Titulo="Consultar Venda" Descricao="Consulte as vendas registradas"/>
+
+<BarraPesquisa Placeholder="Digite o nome do livro..." Botao="Pesquisar" OnPesquisar="Pesquisar"/>
+
+<br>
+<div class="col-md-12">
+    <div>
+        <Tabela Itens="vendasPesquisa">
+            <Cabecalho>
+                <th>Código</th>
+                <th>Data</th>
+                <th>Livros</th>
+                <th class="text-center">Itens</th>
+                <th >Total</th>
+                <th class="text-end">Ações</th>
+            </Cabecalho>
+            <Linha Context="v">
+                <td>@v.Id</td>
+                <td>@v.DataVenda.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@string.Join(", ", v.Itens.Select(i => $"{i.Livro?.Titulo} ({i.Quantidade})"))</td>
+                <td class="text-center">@v.Itens.Sum(i => i.Quantidade)</td>
+                <td>@v.ValorTotal.ToString("C")</td>
+                <td class="text-end">
+                    <button class="btn btn-sm btn-danger" @onclick="() => Excluir(v)">Excluir</button>                </td>
+            </Linha>
+        </Tabela>
+    </div>
+</div>
+
+
+@code {
+    private List<Venda> vendas = new();
+    private List<Venda> vendasPesquisa = new();
+    
+    protected override async Task OnInitializedAsync()
+    {
+        using var db = DbFactory.CreateDbContext();
+        vendas = await db.Vendas.
+            Include(v => v.Itens)
+            .ThenInclude(i => i.Livro)
+            .OrderByDescending(v => v.DataVenda)
+            .ToListAsync();        
+        vendasPesquisa = vendas;
+    }
+    
+    private void Pesquisar(string texto)
+    {
+        vendasPesquisa = vendas
+            .Where(v => v.Itens.Any(i =>
+                i.Livro != null &&
+                i.Livro.Titulo.Contains(texto, StringComparison.OrdinalIgnoreCase)))
+            .ToList();
+        
+    }
+    
+    private async Task Excluir(Venda v)
+    {
+        using var db = DbFactory.CreateDbContext();
+
+        var venda = await db.Vendas
+            .Include(x => x.Itens)
+            .FirstAsync(x => x.Id == v.Id);
+
+        foreach (var item in venda.Itens)
+        {
+            var livro = await db.Livro.FindAsync(item.LivroId);
+            if (livro != null)
+                livro.Quantidade += item.Quantidade;
+        }
+
+        db.Vendas.Remove(venda);
+        await db.SaveChangesAsync();
+
+        vendas.Remove(v);
+        vendasPesquisa.Remove(v);
+    }
+    
+}

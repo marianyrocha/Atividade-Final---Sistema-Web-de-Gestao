@@ -1,0 +1,73 @@
+@page "/livros"
+@rendermode InteractiveServer
+@inject IDbContextFactory<LivrariaContext> DbFactory
+@inject NavigationManager Nav
+
+<Moldura Titulo="Consultar Livros" Descricao="Consulte os livros em estoque"/>
+
+<BarraPesquisa Placeholder="Digite nome do livro..." Botao="Pesquisar" OnPesquisar="Pesquisar"/>
+
+<br>
+<div class="col-md-12">
+    <div>
+        <Tabela Itens="livrosPesquisa">
+            <Cabecalho>
+                <th>Código</th>
+                <th>Nome</th>
+                <th>Autor</th>
+                <th>Gênero</th>
+                <th class="text-center">Quantidade</th>
+                <th class="text-center">Preço</th>
+                <th class="text-center">Ações</th>
+            </Cabecalho>
+            <Linha Context="l">
+                <td>@l.Id</td>
+                <td>@l.Titulo</td>
+                <td>@l.Autor</td>
+                <td>@l.GeneroLiterario?.Nome</td>
+                <td class="text-center">@l.Quantidade</td>
+                <td class="text-center">@l.Preco</td>
+                <td class="text-end">
+                    <button class="btn btn-sm btn-primary" @onclick="() => Editar(l)">Editar</button>
+                    <button class="btn btn-sm btn-danger" @onclick="() => Excluir(l)">Excluir</button>
+                </td>
+            </Linha>
+        </Tabela>
+    </div>
+</div>
+
+
+@code {
+    private Livro livro = new();
+
+    private List<Livro> livros = new();
+    private List<Livro> livrosPesquisa = new();
+    
+    
+    private void Pesquisar(string texto)
+    {
+        livrosPesquisa = livros
+            .Where(l => l.Titulo.Contains(texto, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+    }
+
+    private async Task Excluir(Livro p)
+    {
+        using var db = DbFactory.CreateDbContext();
+        await db.SaveChangesAsync();
+
+    }
+    
+    private void Editar(Livro l)
+    {
+        Nav.NavigateTo($"/livros/editar/{l.Id}");
+    }
+    
+    protected override async Task OnInitializedAsync()
+    {
+        using var db = DbFactory.CreateDbContext();
+        livros = await db.Livro.Include(l => l.GeneroLiterario).ToListAsync();
+        livrosPesquisa = livros;
+    }
+    
+}

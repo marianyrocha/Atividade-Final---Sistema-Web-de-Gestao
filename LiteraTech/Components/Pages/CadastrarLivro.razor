@@ -1,0 +1,29 @@
+@page "/livro"
+@rendermode InteractiveServer
+@inject IDbContextFactory<LivrariaContext> DbFactory
+@inject NavigationManager Nav
+
+<Moldura Titulo="Cadastrar Livro" Descricao="Cadastre um novo livro no estoque"/>
+<FormularioLivro Generos="generos" AdicionarLivro="Salvar"/>
+
+
+@code {
+    private List<Genero> generos = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var db = DbFactory.CreateDbContext();
+        generos = await db.Generos.ToListAsync();
+    }
+
+    private async Task Salvar(Livro novo)
+    {
+        using var db = DbFactory.CreateDbContext();
+        db.Livro.Add(novo);
+        await db.SaveChangesAsync();
+        Nav.NavigateTo("/livros");
+    }
+    
+    
+}
+

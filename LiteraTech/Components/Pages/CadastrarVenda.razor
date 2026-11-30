@@ -1,0 +1,75 @@
+@page "/venda"
+@rendermode InteractiveServer
+@inject IDbContextFactory<LivrariaContext> DbFactory
+@inject NavigationManager Nav
+
+<Moldura Titulo="Cadastrar Venda" Descricao="Cadastre uma nova venda no sistema"/>
+
+<FormularioVenda Livros="livros" AdicionarItem="AdicionarItem"/>
+<br>
+<div class="mb-3">
+    
+    <Tabela Itens="itens">
+        <Cabecalho>
+            <th>Livro</th>
+            <th>Quantidade</th>
+            <th>Preço</th>
+        </Cabecalho>
+        <Linha Context="i">
+            <td>@i.Livro?.Titulo</td>
+            <td>@i.Quantidade</td>
+            <td>@i.PrecoUnitario.ToString("C")</td>
+        </Linha>
+    </Tabela>
+
+</div>
+
+<h5>Total: @itens.Sum(i => i.Quantidade * i.PrecoUnitario).ToString("C")</h5>
+<button class="btn btn-primary" @onclick="Finalizar">Finalizar venda</button>
+
+
+@code
+{
+    private List<Livro> livros = new();
+    private List<LivrosVenda> itens = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var db = DbFactory.CreateDbContext();
+        livros = await db.Livro.ToListAsync();
+    }
+
+    private void AdicionarItem(LivrosVenda item)
+    {
+        var livro = livros.First(l => l.Id == item.LivroId);
+        item.Livro = livro;
+        item.PrecoUnitario = livro.Preco;
+        itens.Add(item);
+    }
+
+    private async Task Finalizar()
+    {
+        if (itens.Count == 0) return;
+
+        using var db = DbFactory.CreateDbContext();
+        var venda = new Venda { ValorTotal = itens.Sum(i => i.Quantidade * i.PrecoUnitario) };
+
+        foreach (var i in itens)
+        {
+            var livro = await db.Livro.FindAsync(i.LivroId);
+            livro!.Quantidade -= i.Quantidade;
+
+            venda.Itens.Add(new LivrosVenda
+            {
+                LivroId = i.LivroId,
+                Quantidade = i.Quantidade,
+                PrecoUnitario = i.PrecoUnitario
+            });
+        }
+        
+        db.Vendas.Add(venda);
+        await db.SaveChangesAsync();
+        itens.Clear();
+    }
+
+}

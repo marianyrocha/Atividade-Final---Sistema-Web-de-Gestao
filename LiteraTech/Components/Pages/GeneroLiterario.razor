@@ -1,0 +1,54 @@
+@page "/genero"
+@rendermode InteractiveServer
+@inject IDbContextFactory<LivrariaContext> DbFactory
+
+<Moldura Titulo="Gêneros Literários" Descricao="Cadastre gêneros literários"/>
+<BarraPesquisa Placeholder="Criar nova categoria" Botao="Adicionar" 
+               OnPesquisar="Adicionar" Limpar="true"/>
+<br>
+<div class="col-md-6">
+    <div class="column-gap-2">
+        <Tabela Itens="generos">
+            <Cabecalho>
+                <th>Código</th>
+                <th>Nome</th>
+                <th class="text-end">Ações</th>
+            </Cabecalho>
+            <Linha Context="g">
+                <td>@g.Id</td>
+                <td>@g.Nome</td>
+                <td class="text-end">
+                    <button class="btn btn-sm btn-danger" @onclick="() => Excluir(g)">Excluir</button>
+                </td>
+            </Linha>
+        </Tabela>
+    </div>
+</div>
+
+@code {
+    private List<Genero> generos = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var db = DbFactory.CreateDbContext();
+        generos = await db.Generos.ToListAsync();
+    }
+
+    private async Task Adicionar(string nome)
+    {
+        var novo = new Genero { Nome = nome };
+
+        using var db = DbFactory.CreateDbContext();
+        db.Generos.Add(novo);
+        await db.SaveChangesAsync();
+        generos.Add(novo);
+    }
+
+    private async Task Excluir(Genero g)
+    {
+        using var db = DbFactory.CreateDbContext();
+        db.Generos.Remove(g);
+        await db.SaveChangesAsync();
+        generos.Remove(g);
+    }
+}

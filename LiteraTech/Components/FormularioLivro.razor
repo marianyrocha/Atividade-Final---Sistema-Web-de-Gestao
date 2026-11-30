@@ -1,0 +1,97 @@
+@using LiteraTech.Components.Models
+
+<div class="col-lg-8">
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <EditForm Model="livro" OnValidSubmit="Cadastrar">
+                <DataAnnotationsValidator/>
+
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">Link da capa (opcional)</label>
+                        <InputText class="form-control" @bind-Value="livro.CapaUrl" placeholder="https://..."/>
+                        <ValidationMessage For="() => livro.CapaUrl"/>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Titulo</label>
+                    <InputText class="form-control" @bind-Value="livro.Titulo" placeholder="Nome"/>
+                    <ValidationMessage For="() => livro.Titulo"/>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Autor</label>
+                    <InputText class="form-control" @bind-Value="livro.Autor" placeholder="Nome"/>
+                    <ValidationMessage For="() => livro.Autor"/>
+                </div>
+      
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label">Gênero</label>
+                            <InputSelect class="form-select" @bind-Value="livro.GeneroLiterarioId">
+                                <option value="0">Selecione...</option>
+                                @foreach (var g in Generos)
+                                {
+                                    <option value="@g.Id">@g.Nome</option>
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="() => livro.GeneroLiterarioId"/>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label">Quantidade</label>
+                            <InputNumber class="form-control" type="number" @bind-Value="livro.Quantidade" placeholder="Quantidade"/>
+                            <ValidationMessage For="() => livro.Quantidade"/>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label">Preço</label>
+                            <InputNumber class="form-control" type="number" step="0.01" @bind-Value="livro.Preco" placeholder="Preço"/>
+                            <ValidationMessage For="() => livro.Preco"/>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <button class="btn btn-primary" type="submit">@TextoBotao</button>
+                </div>
+
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+@code {
+    private Livro livro = new();
+
+    [Parameter] 
+    public EventCallback<Livro> AdicionarLivro { get; set; }
+    
+    [Parameter] 
+    public List<Genero> Generos { get; set; } = new();
+    
+    [Parameter] 
+    public Livro? LivroEditar { get; set; }
+    
+    [Parameter] 
+    public string TextoBotao { get; set; } = "Adicionar Livro";
+
+    protected override void OnParametersSet()
+    {
+        if (LivroEditar != null)
+            livro = LivroEditar;
+    }
+
+    private async Task Cadastrar()
+    {
+        await AdicionarLivro.InvokeAsync(livro);
+        if (LivroEditar == null)
+            livro = new Livro();
+    }
+}

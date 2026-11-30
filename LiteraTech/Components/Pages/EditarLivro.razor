@@ -1,0 +1,31 @@
+@page "/livros/editar/{Id:int}"
+@rendermode InteractiveServer
+@inject IDbContextFactory<LivrariaContext> DbFactory
+@inject NavigationManager Nav
+
+<Moldura Titulo="Editar Livro" Descricao="Altere os dados do livro"/>
+
+<FormularioLivro Generos="generos" LivroEditar="livro" TextoBotao="Salvar alterações" AdicionarLivro="Salvar"/>
+ 
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private Livro? livro;
+    private List<Genero> generos = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var db = DbFactory.CreateDbContext();
+        generos = await db.Generos.ToListAsync();
+        livro = await db.Livro.FindAsync(Id);
+    }
+
+    private async Task Salvar(Livro l)
+    {
+        using var db = DbFactory.CreateDbContext();
+        db.Livro.Update(l);
+        await db.SaveChangesAsync();
+        Nav.NavigateTo("/livros");
+    }
+}

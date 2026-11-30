@@ -1,0 +1,34 @@
+<div class="row">
+    <div class="col-md-4">
+        <input type="search" class="form-control" placeholder="@Placeholder"
+               @bind="texto" @bind:event="oninput"/> 
+    </div>
+    <div class="col-md-4">
+        <button class="btn btn-primary" @onclick="Enviar">@Botao</button>
+    </div>
+</div>
+
+
+@code {
+    
+    [Parameter] 
+    public string Placeholder { get; set; } = "";
+    
+    [Parameter]
+    public string Botao { get; set; } = "";
+   
+    [Parameter]
+    public bool Limpar { get; set; }
+    
+    [Parameter] 
+    public EventCallback<string> OnPesquisar { get; set; }
+
+    private string texto = "";
+
+    private async Task Enviar()
+    {
+        await OnPesquisar.InvokeAsync(texto);
+        if (Limpar) texto = "";
+    }
+    
+}

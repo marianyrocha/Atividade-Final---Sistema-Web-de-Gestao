@@ -1,0 +1,14 @@
+<a class="btn btn-@Cor btn-sm" href="@Url">
+    @ChildContent
+</a>
+
+@code {
+    [Parameter] 
+    public string Url { get; set; } = "";
+    
+    [Parameter] 
+    public string Cor { get; set; } = "";
+   
+    [Parameter] 
+    public RenderFragment? ChildContent { get; set; }
+}
