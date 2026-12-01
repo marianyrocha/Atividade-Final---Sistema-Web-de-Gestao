@@ -2,9 +2,21 @@
 @rendermode InteractiveServer
 @inject IDbContextFactory<LivrariaContext> DbFactory
 
-<Moldura Titulo="Gêneros Literários" Descricao="Cadastre gêneros literários"/>
-<BarraPesquisa Placeholder="Criar nova categoria" Botao="Adicionar" 
-               OnPesquisar="Adicionar" Limpar="true"/>
+<Moldura Titulo="Gêneros Literários" Descricao="Cadastre gêneros literários">
+    <EditForm Model="genero" OnValidSubmit="Adicionar">
+        <DataAnnotationsValidator />
+
+        <div class="row g-2 mb-3">
+            <div class="col-md-4">
+                <InputText class="form-control" @bind-Value="genero.Nome" placeholder="Digite o nome" />
+                <ValidationMessage For="() => genero.Nome" />
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-primary w-100" type="submit">Adicionar</button>
+            </div>
+        </div>
+    </EditForm>
+
 <br>
 <div class="col-md-6">
     <div class="column-gap-2">
@@ -24,6 +36,7 @@
         </Tabela>
     </div>
 </div>
+</Moldura>
 
 @code {
     private List<Genero> generos = new();
@@ -34,14 +47,15 @@
         generos = await db.Generos.ToListAsync();
     }
 
-    private async Task Adicionar(string nome)
-    {
-        var novo = new Genero { Nome = nome };
+    private Genero genero = new();
 
+    private async Task Adicionar()
+    {
         using var db = DbFactory.CreateDbContext();
-        db.Generos.Add(novo);
+        db.Generos.Add(genero);
         await db.SaveChangesAsync();
-        generos.Add(novo);
+        generos.Add(genero);
+        genero = new();
     }
 
     private async Task Excluir(Genero g)

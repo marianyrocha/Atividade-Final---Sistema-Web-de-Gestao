@@ -3,9 +3,9 @@
 @inject IDbContextFactory<LivrariaContext> DbFactory
 @inject NavigationManager Nav
 
-<Moldura Titulo="Cadastrar Livro" Descricao="Cadastre um novo livro no estoque"/>
-<FormularioLivro Generos="generos" AdicionarLivro="Salvar"/>
-
+<Moldura Titulo="Cadastrar Livro" Descricao="Cadastre um novo livro no estoque">
+    <FormularioLivro Generos="generos" AdicionarLivro="Salvar"/>
+</Moldura>
 
 @code {
     private List<Genero> generos = new();

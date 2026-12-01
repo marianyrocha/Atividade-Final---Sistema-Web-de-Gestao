@@ -3,7 +3,7 @@
 @inject IDbContextFactory<LivrariaContext> DbFactory
 @inject NavigationManager Nav
 
-<Moldura Titulo="Cadastrar Venda" Descricao="Cadastre uma nova venda no sistema"/>
+<Moldura Titulo="Cadastrar Venda" Descricao="Cadastre uma nova venda no sistema">
 
 <FormularioVenda Livros="livros" AdicionarItem="AdicionarItem"/>
 <br>
@@ -26,7 +26,7 @@
 
 <h5>Total: @itens.Sum(i => i.Quantidade * i.PrecoUnitario).ToString("C")</h5>
 <button class="btn btn-primary" @onclick="Finalizar">Finalizar venda</button>
-
+</Moldura>
 
 @code
 {

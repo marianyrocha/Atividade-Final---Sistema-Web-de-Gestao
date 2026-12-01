@@ -3,10 +3,10 @@
 @inject IDbContextFactory<LivrariaContext> DbFactory
 @inject NavigationManager Nav
 
-<Moldura Titulo="Consultar Livros" Descricao="Consulte os livros em estoque"/>
+<Moldura Titulo="Consultar Livros" Descricao="Consulte os livros em estoque">
 
 <BarraPesquisa Placeholder="Digite nome do livro..." Botao="Pesquisar" OnPesquisar="Pesquisar"/>
-
+</Moldura>
 <br>
 <div class="col-md-12">
     <div>
@@ -51,10 +51,13 @@
             .ToList();
     }
 
-    private async Task Excluir(Livro p)
+    private async Task Excluir(Livro l)
     {
         using var db = DbFactory.CreateDbContext();
+        db.Livro.Remove(l);
         await db.SaveChangesAsync();
+        livros.Remove(l);
+        livrosPesquisa.Remove(l);
 
     }
     

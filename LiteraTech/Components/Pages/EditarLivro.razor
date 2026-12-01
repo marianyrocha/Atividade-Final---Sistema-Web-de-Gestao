@@ -3,11 +3,11 @@
 @inject IDbContextFactory<LivrariaContext> DbFactory
 @inject NavigationManager Nav
 
-<Moldura Titulo="Editar Livro" Descricao="Altere os dados do livro"/>
+<Moldura Titulo="Editar Livro" Descricao="Altere os dados do livro">
 
 <FormularioLivro Generos="generos" LivroEditar="livro" TextoBotao="Salvar alterações" AdicionarLivro="Salvar"/>
  
-
+</Moldura>
 @code {
     [Parameter] public int Id { get; set; }
 

@@ -2,9 +2,8 @@
 @rendermode InteractiveServer
 @inject IDbContextFactory<LivrariaContext> DbFactory
 
-<Moldura Titulo="Livraria" Descricao="Sistema para realizar o controle de estoque de livros e registrar as vendas da livraria" />
-
-<div class="mb-4">
+<Moldura Titulo="Livraria" Descricao="Sistema para realizar o controle de estoque de livros e registrar as vendas da livraria">
+    <div class="mb-4">
         <BotaoAtalho Url="/livro" Cor="primary">
             Cadastrar Livro
         </BotaoAtalho>
@@ -12,30 +11,34 @@
         <BotaoAtalho Url="/venda" Cor="outline-primary">
             Cadastrar Venda
         </BotaoAtalho>
-</div>
+    </div>
 
-<h5 class="mb-3">Livros recentes</h5>
 
+    <div class="row">
+        <div class="col-md-6">
+            <h5>Livros recentes</h5>
+        </div>
+        <div class="col-md-6 text-end">
+            <p>@totalLivros livros cadastrados</p>
+        </div>
+    </div>
+    
 <div class="row">
     @foreach(var livro in livros)
     {
         <CardLivro Livro="livro"/>
     }
 </div>    
+</Moldura>
 
 @code{
-
     private int totalLivros;
-    private int totalGeneros;
-    private int totalVendas;
     private List<Livro> livros = new();
 
     protected override async Task OnInitializedAsync()
     {
         using var db = DbFactory.CreateDbContext();
         totalLivros = await db.Livro.CountAsync();
-        totalGeneros = await db.Generos.CountAsync();
-        totalVendas = await db.Vendas.CountAsync();
 
         livros = await db.Livro
             .Include(l => l.GeneroLiterario)

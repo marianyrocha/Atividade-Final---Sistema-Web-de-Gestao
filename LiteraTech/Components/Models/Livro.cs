@@ -12,8 +12,11 @@ public class Livro
     [Required(ErrorMessage = "Informe o autor")]
     public string Autor { get; set; } = "";
     
+    
+    [Range(1, 1000000, ErrorMessage = "Selecione o gênero")]
     public int GeneroLiterarioId { get; set; }
     public Genero? GeneroLiterario { get; set; }
+    
     
     [Url(ErrorMessage = "Informe um link válido")]
     public string? CapaUrl { get; set; }

@@ -3,7 +3,7 @@
 @inject IDbContextFactory<LivrariaContext> DbFactory
 @inject NavigationManager Nav
 
-<Moldura Titulo="Consultar Venda" Descricao="Consulte as vendas registradas"/>
+<Moldura Titulo="Consultar Venda" Descricao="Consulte as vendas registradas">
 
 <BarraPesquisa Placeholder="Digite o nome do livro..." Botao="Pesquisar" OnPesquisar="Pesquisar"/>
 
@@ -32,7 +32,7 @@
     </div>
 </div>
 
-
+</Moldura>
 @code {
     private List<Venda> vendas = new();
     private List<Venda> vendasPesquisa = new();
