@@ -8,27 +8,20 @@
     </div>
 </div>
 
-
 @code {
-    
     [Parameter] 
     public string Placeholder { get; set; } = "";
     
     [Parameter]
     public string Botao { get; set; } = "";
-   
-    [Parameter]
-    public bool Limpar { get; set; }
     
     [Parameter] 
-    public EventCallback<string> OnPesquisar { get; set; }
-
+    public EventCallback<string> AoPesquisar { get; set; }
+    
     private string texto = "";
 
     private async Task Enviar()
     {
-        await OnPesquisar.InvokeAsync(texto);
-        if (Limpar) texto = "";
+        await AoPesquisar.InvokeAsync(texto);
     }
-    
 }

@@ -4,10 +4,10 @@
 @inject NavigationManager Nav
 
 <Moldura Titulo="Consultar Livros" Descricao="Consulte os livros em estoque">
+   
+    <BarraPesquisa Placeholder="Digite o nome do livro..." Botao="Pesquisar" AoPesquisar="Pesquisar"/>
 
-<BarraPesquisa Placeholder="Digite nome do livro..." Botao="Pesquisar" OnPesquisar="Pesquisar"/>
-</Moldura>
-<br>
+    <br>
 <div class="col-md-12">
     <div>
         <Tabela Itens="livrosPesquisa">
@@ -36,7 +36,7 @@
     </div>
 </div>
 
-
+</Moldura>
 @code {
     private Livro livro = new();
 
@@ -58,7 +58,6 @@
         await db.SaveChangesAsync();
         livros.Remove(l);
         livrosPesquisa.Remove(l);
-
     }
     
     private void Editar(Livro l)
